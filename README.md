@@ -31,6 +31,22 @@ Final validation success rates from the paper. FrozenLake scores are means over 
 
 ![FrozenLake validation score and actor KL loss versus elapsed training time for TRACE, GRPO, and CoT + GRPO. Shading shows one standard error across five seeds.](assets/frozenlake-wall-clock.png)
 
+## Training dynamics on FrozenLake
+
+### Which rollouts give GRPO a learning signal?
+
+GRPO subtracts the group mean reward from each trajectory's reward and normalizes by the within-group standard deviation. FrozenLake gives a reward of 1 for success and 0 for failure. If every rollout on a map fails, each reward equals the group mean, so every advantage is zero. The same holds when every rollout succeeds. A group needs both outcomes for the successful trajectories to receive positive advantages and the failed ones to receive negative advantages.
+
+TRACE changes which trajectories the policy samples. Near training step 150 in the run shown in Figure 7, every rollout failed on about **40%** of maps under GRPO and **25%** under TRACE. TRACE also produced more partially solved groups. In those groups, GRPO can compare trajectories that reached the goal with others that fell short on the same map.
+
+![Figure 7. Fractions of fully solved, partially solved, and fully failed groups and the fraction of rollouts with nonzero reward over the first 150 FrozenLake steps.](assets/frozenlake-rollout-groups.png)
+
+### How much reward does each policy earn at a comparable KL?
+
+Figure 8(a) plots mean training episode score against actor KL. Here KL measures how far the action policy moves from the reference policy on the contexts each method samples. At **KL ≈ 8**, TRACE + GRPO scored above **0.5**, GRPO about **0.4**, and CoT + GRPO just over **0.2**. CoT + GRPO also reached 0.5, but at a substantially larger divergence from the reference policy.
+
+![Figure 8. Actor KL versus mean episode score (left) and policy entropy during training (right). Curves show means over five seeds, with shading for one standard error on either side.](assets/frozenlake-kl.png)
+
 ## Run the training examples
 
 Use Python 3.10 or 3.11 and CUDA GPUs. From the unpacked `trace_code/` directory, install the [dependencies](requirements.txt) and choose a writable output directory.
@@ -48,12 +64,6 @@ The training scripts use the following defaults.
 | Trajectories per group | 4 | 4 | 8 |
 | Learning rate | 7e-7 | 1e-6 | 1e-6 |
 | Maximum response tokens | 10240 | 12288 | 4096 |
-
-### Why use ρ = 0.4?
-
-All three examples use `PRIVILEGED_INFO_RATIO` to set the probability of drafting during a training trajectory. Set it to `0.0` for the GRPO baseline. To try the guidance ratios from the paper, use `0.2 0.4 0.6 1.0` as the values of `rho` in the FrozenLake loop.
-
-On FrozenLake, validation success averaged over checkpoints and three seeds was **42.4%, 44.7%, 42.2%, and 39.4%**, respectively. At the final checkpoint, ρ = 0.4 and ρ = 1.0 scored similarly (62.0% and 61.7%). The paper uses 0.4 because it had the highest average score over training in this comparison.
 
 ### FrozenLake · Qwen3-0.6B · 4 GPUs
 

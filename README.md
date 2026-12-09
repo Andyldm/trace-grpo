@@ -35,7 +35,7 @@ Final validation success rates from the paper. FrozenLake scores are means over 
 
 ### Which rollouts give GRPO a learning signal?
 
-GRPO subtracts the group mean reward from each trajectory's reward and normalizes by the within-group standard deviation. FrozenLake gives a reward of 1 for success and 0 for failure. If every rollout on a map fails, each reward equals the group mean, so every advantage is zero. The same holds when every rollout succeeds. A group needs both outcomes for the successful trajectories to receive positive advantages and the failed ones to receive negative advantages.
+GRPO subtracts the group mean reward from each trajectory's reward and normalizes by the within-group standard deviation. Here, a successful trajectory receives a reward of 1 and a failed trajectory receives 0. If every rollout on a map fails, each reward equals the group mean, so every advantage is zero. The same holds when every rollout succeeds. A group needs both outcomes for the successful trajectories to receive positive advantages and the failed ones to receive negative advantages.
 
 TRACE changes which trajectories the policy samples. Near training step 150 in the run shown in Figure 7, every rollout failed on about **40%** of maps under GRPO and **25%** under TRACE. TRACE also produced more partially solved groups. In those groups, GRPO can compare trajectories that reached the goal with others that fell short on the same map.
 

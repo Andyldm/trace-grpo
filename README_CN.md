@@ -27,9 +27,18 @@ Dongmin Li<sup>&#42;</sup>、Hao Ma<sup>&#42;</sup>、Weihao Zhang、Jinyuan Fen
 | τ²-bench | 电信 | 30.0% | 42.5% | +12.5 |
 | τ²-bench | 航空 | 15.0% | 30.0% | +15.0 |
 
+![上图为 actor KL 损失，下图为训练中的平均回合得分，横轴均为训练步数。](assets/frozenlake-training-curves.png)
+
+**图 2　FrozenLake 训练曲线，每种方法独立运行五次。** 前 40 步，两种方法的平均回合得分接近。约从第 50 步起，TRACE 的得分逐渐拉开差距。训练中段，TRACE 的 actor KL 也低于 GRPO。
+
 **把起草动作的时间也算进去，TRACE 还有优势吗？** 在 FrozenLake 上，两种方法都训练一小时，TRACE 的平均验证成功率为 **67.4%**，GRPO 为 **58.2%**。每次运行取一小时内最后一次验证的分数，再对五次运行取平均。
 
+<details>
+<summary>展开相同训练时间下的对比图</summary>
+
 ![FrozenLake 上 TRACE、GRPO 和 CoT + GRPO 的验证分数及策略模型 KL 损失随实际训练时间的变化。阴影表示五个随机种子下均值的正负一个标准误。](assets/frozenlake-wall-clock.png)
+
+</details>
 
 ## FrozenLake 上的训练机制分析
 

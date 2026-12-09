@@ -27,9 +27,18 @@ Final validation success rates from the paper. FrozenLake scores are means over 
 | τ²-bench | Telecom | 30.0% | 42.5% | +12.5 |
 | τ²-bench | Airline | 15.0% | 30.0% | +15.0 |
 
+![Actor KL loss (top) and mean training episode score (bottom) versus training step for TRACE + GRPO and GRPO.](assets/frozenlake-training-curves.png)
+
+**Figure 2. FrozenLake training curves across five runs per method.** Mean episode scores track closely over the first 40 steps. Around step 50, TRACE begins to pull ahead. Its actor KL is also lower through the middle of training.
+
 **Does the extra drafting time pay off?** After one hour of FrozenLake training, TRACE reached **67.4%** versus **58.2%** for GRPO. Each run contributes its last evaluation within the time budget. Both scores are means over five runs.
 
+<details>
+<summary>Show the equal-time comparison</summary>
+
 ![FrozenLake validation score and actor KL loss versus elapsed training time for TRACE, GRPO, and CoT + GRPO. Shading shows one standard error across five seeds.](assets/frozenlake-wall-clock.png)
+
+</details>
 
 ## Training dynamics on FrozenLake
 

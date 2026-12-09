@@ -2,9 +2,7 @@
 
 **One More Step Makes a Difference: Trajectory Shaping via In-Context Self-Guidance for LLM Reinforcement Learning** · AAAI-27
 
-Dongmin Li<sup>*</sup>, Hao Ma<sup>*</sup>, Weihao Zhang, Jinyuan Feng, Jingjing Huang, Zhiqiang Pu, Tenghai Qiu, Feimo Li, and Xiwen Ma.
-
-<sup>*</sup> Dongmin Li and Hao Ma contributed equally and share first authorship.
+Dongmin Li<sup>*</sup>, Hao Ma<sup>*</sup>, Weihao Zhang, Jinyuan Feng<sup>†</sup>, Jingjing Huang, Zhiqiang Pu<sup>†</sup>, Tenghai Qiu, Feimo Li, and Xiwen Ma.
 
 ## How TRACE works
 

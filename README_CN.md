@@ -1,10 +1,8 @@
 # TRACE · 通过上下文自引导塑造训练轨迹
 
-**多走一步，效果不同：通过上下文自引导塑造大语言模型强化学习中的轨迹** · AAAI-27
+**一步之差：通过上下文自引导塑造大语言模型强化学习中的轨迹** · AAAI-27
 
-Dongmin Li<sup>*</sup>、Hao Ma<sup>*</sup>、Weihao Zhang、Jinyuan Feng、Jingjing Huang、Zhiqiang Pu、Tenghai Qiu、Feimo Li、Xiwen Ma。
-
-<sup>*</sup> Dongmin Li 和 Hao Ma 为共同第一作者。
+Dongmin Li<sup>*</sup>、Hao Ma<sup>*</sup>、Weihao Zhang、Jinyuan Feng<sup>†</sup>、Jingjing Huang、Zhiqiang Pu<sup>†</sup>、Tenghai Qiu、Feimo Li、Xiwen Ma。
 
 ## TRACE 的工作原理
 

@@ -49,6 +49,12 @@ The training scripts use the following defaults.
 | Learning rate | 7e-7 | 1e-6 | 1e-6 |
 | Maximum response tokens | 10240 | 12288 | 4096 |
 
+### Why use ρ = 0.4?
+
+All three examples use `PRIVILEGED_INFO_RATIO` to set the probability of drafting during a training trajectory. Set it to `0.0` for the GRPO baseline. To try the guidance ratios from the paper, use `0.2 0.4 0.6 1.0` as the values of `rho` in the FrozenLake loop.
+
+On FrozenLake, validation success averaged over checkpoints and three seeds was **42.4%, 44.7%, 42.2%, and 39.4%**, respectively. At the final checkpoint, ρ = 0.4 and ρ = 1.0 scored similarly (62.0% and 61.7%). The paper uses 0.4 because it had the highest average score over training in this comparison.
+
 ### FrozenLake · Qwen3-0.6B · 4 GPUs
 
 Generate the maps once so both runs use the same registered splits. Set the model path to a local Qwen3-0.6B checkpoint.
@@ -92,12 +98,6 @@ for rho in 0.4 0.0; do
     bash examples/tau2bench/exp/train_tau2_agent.sh
 done
 ```
-
-This example reads the model directly. To use shared-memory caching instead, set `SKIP_SHM_PREHEAT=0`, point `ACTOR_MODEL_PATH_SRC` at the original checkpoint, and set `ACTOR_MODEL_PATH` to a dedicated disposable cache directory. The launcher can delete and rebuild that cache. Use separate experiment names for TRACE and GRPO so their checkpoints stay separate.
-
-### Outputs
-
-Training writes checkpoints, episode logs, and Hydra runs under `RLLM_ARTIFACT_ROOT`. The figures and scores above come from the paper. The package includes the training code, example launchers, and README figures. Raw run logs and trained checkpoints are not included.
 
 ## License and credits
 

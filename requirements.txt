@@ -1,0 +1,77 @@
+# =============================================================================
+# trace_repo — 可移植第三方依赖（适合在新机器上 pip 安装）
+# =============================================================================
+# 建议：Python 3.10 或 3.11（与上游 rLLM / verl 一致）
+#
+# 推荐安装顺序
+# ----------------
+# 1) python3.11 -m venv .venv && source .venv/bin/activate
+# 2) pip install -U pip setuptools wheel
+# 3) （可选但推荐）按本机 CUDA 先装 PyTorch，避免与驱动不匹配：
+#    见 https://pytorch.org/get-started/locally/
+#    例（CUDA 12.4 轮子索引，按官网说明替换为你的版本）：
+#    pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu124
+#    若跳过此步，pip 会从 PyPI 解析 torch（多数 Linux GPU 环境可用）。
+# 4) pip install -r requirements.txt
+# 5) 使用本仓库代码：将仓库根目录加入 PYTHONPATH，例如
+#      export PYTHONPATH="/path/to/trace_repo:${PYTHONPATH}"
+#    若你已恢复官方 pyproject.toml，也可在仓库根目录执行：pip install -e ".[verl]"
+#
+# 未包含（易因 CUDA/编译失败，按需在目标机安装）
+# ----------------
+# - flash-attn（vLLM 可选加速）: pip install flash-attn --no-build-isolation
+# - cupy-cuda12x（与 CUDA 主版本强绑定）
+# - AppWorld: pip install "appworld @ git+https://github.com/StonyBrookNLP/appworld.git@a072b7a86e7c1d5b1d7175659d750ebb9b79f10a"
+#
+# 完整机器导出快照见：requirements-pip-freeze-backup.txt
+# =============================================================================
+
+# --- 训练主栈（版本与当前环境对齐；pip 会拉取匹配的 torch / triton / cuda 依赖）---
+verl==0.6.1
+vllm==0.11.0
+ray[default]==2.54.0
+
+# --- 配置与数据 ---
+hydra-core>=1.3.2,<1.4
+omegaconf>=2.3.0,<2.4
+datasets>=3.0.0
+PyYAML>=6.0.1
+
+# --- HF / 模型 ---
+transformers>=4.45.0,<4.58
+accelerate>=1.0.0,<2
+peft>=0.11.0
+huggingface-hub>=0.24.0
+safetensors>=0.4.0
+tokenizers>=0.20.0
+sentencepiece>=0.2.0
+tiktoken>=0.7.0
+tensordict>=0.10.0
+
+# --- 数值与 RL 环境 ---
+numpy>=1.26.0,<2.3
+pandas>=2.0.0
+gymnasium>=1.0.0
+
+# --- 运行时常用 ---
+torchdata>=0.8.0
+aiohttp>=3.9.0
+httpx>=0.27.0
+openai>=1.40.0
+pydantic>=2.0,<3
+tqdm>=4.66.0
+packaging>=23.0
+filelock>=3.12.0
+regex>=2024.0
+protobuf>=4.25.0,<7
+
+# --- 日志与实验 ---
+tensorboard>=2.15.0
+swanlab>=0.7.0
+codetiming>=1.4.0
+
+# --- 其它（框架内示例/工具会用到）---
+click>=8.1.0
+rich>=13.0
+eval-protocol>=0.3.0
+pylatexenc>=2.10

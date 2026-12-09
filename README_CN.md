@@ -2,7 +2,7 @@
 
 **一步之差：通过上下文自引导塑造大语言模型强化学习中的轨迹** · AAAI-27
 
-Dongmin Li<sup>*</sup>、Hao Ma<sup>*</sup>、Weihao Zhang、Jinyuan Feng<sup>†</sup>、Jingjing Huang、Zhiqiang Pu<sup>†</sup>、Tenghai Qiu、Feimo Li、Xiwen Ma。
+Dongmin Li<sup>*</sup>、Hao Ma<sup>*</sup>、Weihao Zhang、Jinyuan Feng<sup>†</sup>、Jingjing Huang、Zhiqiang Pu<sup>✉</sup>、Tenghai Qiu、Feimo Li、Xiwen Ma。
 
 ## TRACE 的工作原理
 

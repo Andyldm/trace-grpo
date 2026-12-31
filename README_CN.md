@@ -66,13 +66,19 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export RLLM_ARTIFACT_ROOT="$PWD/runs"
 ```
 
-训练脚本的默认设置如下。
+新训练任务的默认设置与 [arXiv v2 附录表 S1](https://arxiv.org/pdf/2612.14890v2#page=9) 一致。运行 GRPO 基线时，将 `PRIVILEGED_INFO_RATIO` 设为 `0.0`。[旧版启动脚本](https://github.com/Andyldm/trace-grpo/tree/9744cbfd439fab0153fed71a8f99eafe31d0f496/examples) 的部分默认值有所不同，其中 BFCL 每组采样 4 条轨迹。
 
 | 设置 | FrozenLake | BFCL v4 | τ²-bench |
 | --- | ---: | ---: | ---: |
-| 每组轨迹数 | 4 | 4 | 8 |
+| 模型 | Qwen3-0.6B | Qwen3-8B | Qwen3-8B |
+| TRACE 引导比例（ρ） | 0.4 | 0.4 | 0.4 |
+| Actor KL 系数（β） | 0.001 | 0.001 | 0.001 |
+| 裁剪范围（ε） | 0.2 | 0.2 | 0.2 |
 | 学习率 | 7e-7 | 1e-6 | 1e-6 |
-| 最大响应长度（token） | 10240 | 12288 | 4096 |
+| 每组轨迹数（G） | 4 | 8 | 8 |
+| 最大响应长度（token） | 10240 | 12288 | 12288 |
+| 每条轨迹最大交互轮数 | 10 | 30 | 30 |
+| 每张 GPU 的 PPO token 上限 | 16384 | 20480 | 20480 |
 
 ### FrozenLake · Qwen3-0.6B · 4 张 GPU
 
@@ -104,6 +110,8 @@ done
 ```
 
 ### τ²-bench · Qwen3-8B · 8 张 GPU
+
+三个领域默认使用 8192 个提示 token 和 12288 个响应 token。调整 `TAU2_MAX_PROMPT` 或 `TAU2_MAX_RESPONSE` 时，每张 GPU 的 PPO token 上限随之变为两者之和。
 
 从本地源码目录安装公开发布的 τ²-bench。示例使用航空领域任务，由 GPT-4o-mini 模拟用户。在环境变量中设置 `OPENAI_API_KEY`；如使用自定义 API 端点，还需设置 `OPENAI_API_BASE`。启动脚本会准备所选领域的数据。
 

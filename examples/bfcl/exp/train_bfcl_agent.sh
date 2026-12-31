@@ -84,12 +84,12 @@ fi
 # 超参说明（Qwen3-8B × 8×A6000-48GB）
 # ============================================================
 # 长度预算：
-#   max_prompt_length=4096 / max_response_length=12288（对齐参考 run）
-#   rollout.max_model_len=32768 / ppo_max_token_len=32768
+#   max_prompt_length=4096 / max_response_length=12288
+#   rollout.max_model_len=32768 / ppo_max_token_len_per_gpu=20480
 #   max_num_batched_tokens=32768
 #
 # 批次：
-#   train_batch_size=16 × rollout.n=4 → 64 条轨迹/步
+#   train_batch_size=16 × rollout.n=8 → 128 条轨迹/更新批次
 #   ppo_mini_batch_size=2 / gen_batch_size=32 → 160/32=5 step/epoch × 15 epoch = 75 steps
 #
 # 奖励：bfcl_reward_mode=ratio
@@ -109,8 +109,13 @@ fi
     actor_rollout_ref.actor.loss_agg_mode=seq-mean-token-sum \
     actor_rollout_ref.actor.ppo_mini_batch_size=2 \
     actor_rollout_ref.actor.use_dynamic_bsz=True \
-    actor_rollout_ref.actor.ppo_max_token_len_per_gpu=32768 \
-    actor_rollout_ref.actor.clip_ratio_high=0.28 \
+    actor_rollout_ref.actor.ppo_max_token_len_per_gpu=20480 \
+    actor_rollout_ref.actor.use_kl_loss=True \
+    actor_rollout_ref.actor.kl_loss_coef=0.001 \
+    actor_rollout_ref.actor.kl_loss_type=low_var_kl \
+    actor_rollout_ref.actor.clip_ratio=0.2 \
+    actor_rollout_ref.actor.clip_ratio_low=0.2 \
+    actor_rollout_ref.actor.clip_ratio_high=0.2 \
     actor_rollout_ref.actor.ulysses_sequence_parallel_size=1 \
     actor_rollout_ref.model.enable_gradient_checkpointing=True \
     actor_rollout_ref.actor.fsdp_config.param_offload=True \
@@ -128,7 +133,7 @@ fi
     actor_rollout_ref.rollout.max_num_seqs=16 \
     actor_rollout_ref.rollout.log_prob_max_token_len_per_gpu=32768 \
     actor_rollout_ref.ref.log_prob_max_token_len_per_gpu=32768 \
-    actor_rollout_ref.rollout.n=4 \
+    actor_rollout_ref.rollout.n=8 \
     actor_rollout_ref.rollout.val_kwargs.n=1 \
     actor_rollout_ref.rollout.val_kwargs.temperature=0 \
     actor_rollout_ref.rollout.val_kwargs.top_p=1.0 \
@@ -158,13 +163,13 @@ fi
     rllm.rejection_sample.enable=True \
     rllm.rejection_sample.multiplier=2 \
     rllm.rejection_sample.fallback_when_all_filtered=True \
-    rllm.agent.max_steps=60 \
+    rllm.agent.max_steps=30 \
     +rllm.agent.engine_args.privileged_info_ratio="${PRIVILEGED_INFO_RATIO}" \
     rllm.stepwise_advantage.enable=False \
     rllm.disable_thinking=True \
-    +rllm.agent.agent_args.max_steps=60 \
+    +rllm.agent.agent_args.max_steps=30 \
     +rllm.agent.agent_args.use_accumulate_thinking=True \
-    +rllm.env.env_args.max_turns=20 \
+    +rllm.env.env_args.max_turns=30 \
     +rllm.env.env_args.max_steps_per_turn=20 \
     +rllm.env.env_args.bfcl_reward_mode=ratio \
     trainer.total_epochs=15 \

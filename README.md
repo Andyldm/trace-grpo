@@ -66,13 +66,19 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export RLLM_ARTIFACT_ROOT="$PWD/runs"
 ```
 
-The training scripts use the following defaults.
+The defaults for new runs follow [Table S1 of arXiv v2](https://arxiv.org/pdf/2612.14890v2#page=9). Set `PRIVILEGED_INFO_RATIO=0.0` for the GRPO baseline. The [previous launchers](https://github.com/Andyldm/trace-grpo/tree/9744cbfd439fab0153fed71a8f99eafe31d0f496/examples) used different defaults, including four trajectories per BFCL group.
 
 | Setting | FrozenLake | BFCL v4 | τ²-bench |
 | --- | ---: | ---: | ---: |
-| Trajectories per group | 4 | 4 | 8 |
+| Model | Qwen3-0.6B | Qwen3-8B | Qwen3-8B |
+| TRACE guidance ratio (ρ) | 0.4 | 0.4 | 0.4 |
+| Actor KL coefficient (β) | 0.001 | 0.001 | 0.001 |
+| Clip range (ε) | 0.2 | 0.2 | 0.2 |
 | Learning rate | 7e-7 | 1e-6 | 1e-6 |
-| Maximum response tokens | 10240 | 12288 | 4096 |
+| Trajectories per group (G) | 4 | 8 | 8 |
+| Maximum response tokens | 10240 | 12288 | 12288 |
+| Maximum turns per episode | 10 | 30 | 30 |
+| Maximum PPO tokens per GPU | 16384 | 20480 | 20480 |
 
 ### FrozenLake · Qwen3-0.6B · 4 GPUs
 
@@ -104,6 +110,8 @@ done
 ```
 
 ### τ²-bench · Qwen3-8B · 8 GPUs
+
+All three domains default to 8192 prompt tokens and 12288 response tokens. If you change `TAU2_MAX_PROMPT` or `TAU2_MAX_RESPONSE`, the PPO token budget per GPU changes to their sum.
 
 Install the public τ²-bench release from a local checkout. The example uses the Airline domain and a GPT-4o-mini user simulator. Supply `OPENAI_API_KEY` in the environment and set `OPENAI_API_BASE` if using a custom endpoint. The launcher prepares the selected domain.
 

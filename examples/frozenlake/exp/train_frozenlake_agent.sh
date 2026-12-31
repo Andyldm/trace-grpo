@@ -57,6 +57,7 @@ mkdir -p \
 export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-4,5,6,7}"
 
 # verl：ppo_max_token_len_per_gpu >= max_prompt_length + max_response_length；此处对齐为 16384 以降低 update_actor backward 显存
+# env_args.max_steps 仅用于生成地图，每条轨迹的交互轮数由 agent.max_steps 限制为 10。
 
 "${PYTHON_BIN}" -m examples.frozenlake.train_frozenlake_agent \
     algorithm.adv_estimator=grpo \
@@ -74,7 +75,9 @@ export CUDA_VISIBLE_DEVICES="${CUDA_VISIBLE_DEVICES:-4,5,6,7}"
     actor_rollout_ref.actor.use_dynamic_bsz=True \
     actor_rollout_ref.actor.ppo_max_token_len_per_gpu="${PPO_MAX_TOKEN_LEN_PER_GPU}" \
     actor_rollout_ref.actor.use_kl_loss=True \
-    actor_rollout_ref.actor.clip_ratio_high=0.28 \
+    actor_rollout_ref.actor.clip_ratio=0.2 \
+    actor_rollout_ref.actor.clip_ratio_low=0.2 \
+    actor_rollout_ref.actor.clip_ratio_high=0.2 \
     actor_rollout_ref.actor.kl_loss_coef=0.001 \
     actor_rollout_ref.actor.kl_loss_type=low_var_kl \
     actor_rollout_ref.actor.ulysses_sequence_parallel_size=1 \

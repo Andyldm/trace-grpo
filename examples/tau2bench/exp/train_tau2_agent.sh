@@ -9,8 +9,7 @@ set -x
 #   GPU:  0-7（8 卡）  trainer.n_gpus_per_node=8
 #
 # 默认 privileged_info_ratio=0.4（TRACE privileged-info injection）。
-# airline/retail context 8192+4096=12288（prompt 较短，够用）。
-# telecom context 10240+4096=14336（policy ~6000 tokens；default 多轮对话需更大 response，超长轨迹由 overlong_filter mask）。
+# 三个领域默认使用 8192 个提示 token 和 12288 个响应 token。
 # 无特权 baseline：PRIVILEGED_INFO_RATIO=0.0 bash exp/train_tau2_agent.sh
 #
 # Checkpoint / 续训：
@@ -214,7 +213,6 @@ fi
 
 # ============================================================
 # 超参说明（8 × A6000-48GB / Qwen3-8B）
-# airline ρ=0.4（8192+4096）；算法超参仍对齐 rlz4（lr/kl 等）
 # ============================================================
 #
 # ---- 步数预算（drop_last=True）----
@@ -224,19 +222,10 @@ fi
 #   换卡数时勿改 train_batch_size / total_epochs，否则步数会变。
 #
 # ---- 显存关键参数 ----
-#   airline/retail: 8192+4096=12288；telecom: 10240+4096=14336
-#   - train_batch_size=8 / ppo_mini_batch_size=8 / multiplier=1
+#   - train_batch_size=8 / multiplier=1
 #   - 单步轨迹数 = 8 × 8 = 64
-#   - max_num_seqs=4
 #   - privileged_info_ratio=0.4（PRIVILEGED_INFO_RATIO 可覆盖）
 #   - gpu_memory_utilization / max_num_seqs / ppo_mini_batch 见 TAU2_OOM_SAFE（默认档 2）
-#
-# ---- 算法超参（与 rlz4 ρ=0 成功 run 一致）----
-#   - lr=1e-6 / use_kl_loss=True / kl_loss_coef=0.003 / kl_coef=0.001
-#
-# ---- 2026-06-06 backward OOM 说明 ----
-#   14336 序列 + thinking 开 → backward 峰值高于 12288；若 OOM 可 TAU2_MAX_RESPONSE=3072 或 TAU2_OOM_SAFE=2。
-#   各卡另有 pid 3197759 常驻 ~2.2GB，进一步压缩余量。
 #
 # ---- Rollout 长尾控制 ----
 # 64 条轨迹必须等最慢一条结束；不设 timeout 时偶发 hang 可拖 1h+。
@@ -254,24 +243,13 @@ fi
 #   - lr 1e-6→2e-6（val 涨稳后再提）
 #   - rollout.temperature 0.6→0.75（val 稳定后再加探索）
 #
-# ---- 再 OOM 时（12288 backward 仍可能 OOM，默认档 2）----
-#   TAU2_OOM_SAFE=2（默认）: gpu_mem=0.40, max_num_seqs=2, ppo_mini_batch=4
-#   TAU2_OOM_SAFE=1: gpu_mem=0.50, max_num_seqs=2, ppo_mini_batch=8
-#   TAU2_OOM_SAFE=0（显存充裕）: gpu_mem=0.55, max_num_seqs=4, ppo_mini_batch=8
-#   勿减 train_batch_size（会直接改变 45 步预算）。
+# 显存不足时可调低 TAU2_MAX_RESPONSE，PPO 的 token 预算也会随之变化。
 # ============================================================
 
 # ---- 序列长度 ----
-# airline/retail 默认 8192+4096 够用（初始 prompt ~2500 tokens）。
-# telecom：policy 本身就 ~5700–7000 tokens（solo 含 user_tools 更大），
-#   8192 不够；16384 backward 易 OOM。默认 10240+4096（default 模式 TRUNCATION 更少），可用环境变量覆盖。
-if [ "${TAU2_DOMAIN}" = "telecom" ]; then
-    TAU2_MAX_PROMPT="${TAU2_MAX_PROMPT:-10240}"
-    TAU2_MAX_RESPONSE="${TAU2_MAX_RESPONSE:-4096}"
-else
-    TAU2_MAX_PROMPT="${TAU2_MAX_PROMPT:-8192}"
-    TAU2_MAX_RESPONSE="${TAU2_MAX_RESPONSE:-4096}"
-fi
+# arXiv v2 Table S1 的 PPO token 预算为 20480，覆盖完整的提示和响应。
+TAU2_MAX_PROMPT="${TAU2_MAX_PROMPT:-8192}"
+TAU2_MAX_RESPONSE="${TAU2_MAX_RESPONSE:-12288}"
 TAU2_MAX_SEQ_LEN=$((TAU2_MAX_PROMPT + TAU2_MAX_RESPONSE))
 PRIVILEGED_INFO_RATIO="${PRIVILEGED_INFO_RATIO:-0.4}"
 
@@ -295,7 +273,6 @@ elif [ "${TAU2_RESUME_MODE}" = "auto" ]; then
 fi
 
 # ---- OOM 档位 ----
-# airline/retail 12288 seq len；telecom 14336 seq len（KV cache 仍高于 airline，gpu_mem 相应提高）
 TAU2_OOM_SAFE="${TAU2_OOM_SAFE:-2}"
 if [ "${TAU2_DOMAIN}" = "telecom" ]; then
     _GPU_MEM_0=0.60; _GPU_MEM_1=0.55; _GPU_MEM_2=0.45
@@ -337,8 +314,10 @@ echo "[tau2 train] domain=${TAU2_DOMAIN} seq=${TAU2_MAX_SEQ_LEN} (prompt=${TAU2_
     actor_rollout_ref.actor.use_dynamic_bsz=True \
     actor_rollout_ref.actor.ppo_max_token_len_per_gpu="${TAU2_MAX_SEQ_LEN}" \
     actor_rollout_ref.actor.use_kl_loss=True \
+    actor_rollout_ref.actor.clip_ratio=0.2 \
+    actor_rollout_ref.actor.clip_ratio_low=0.2 \
     actor_rollout_ref.actor.clip_ratio_high=0.2 \
-    actor_rollout_ref.actor.kl_loss_coef=0.003 \
+    actor_rollout_ref.actor.kl_loss_coef=0.001 \
     actor_rollout_ref.actor.kl_loss_type=low_var_kl \
     actor_rollout_ref.actor.ulysses_sequence_parallel_size=1 \
     actor_rollout_ref.model.enable_gradient_checkpointing=True \

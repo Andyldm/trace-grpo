@@ -88,8 +88,6 @@ export RLLM_ARTIFACT_ROOT="$PWD/runs"
 
 ### FrozenLake · Qwen3-0.6B · 4 GPUs
 
-Generate the maps once so both runs use the same registered splits. Set the model path to a local Qwen3-0.6B checkpoint.
-
 ```bash
 python examples/frozenlake/prepare_frozenlake_data.py
 model=/path/to/Qwen3-0.6B
@@ -104,7 +102,7 @@ The first run uses TRACE and the second uses the direct-action GRPO baseline.
 
 ### BFCL v4 · Qwen3-8B · 8 GPUs
 
-Point `BFCL_DATA_DIR` at the public BFCL v4 data. The launcher prepares the Missing Parameter split by default, using the first 160 tasks for training and the next 40 for validation. Set `BFCL_TRAIN_CATEGORY` and `BFCL_VAL_CATEGORY` to select another category.
+Point `BFCL_DATA_DIR` at the public BFCL v4 data.
 
 ```bash
 export BFCL_DATA_DIR=/path/to/bfcl/v4
@@ -116,8 +114,6 @@ done
 ```
 
 ### τ²-bench · Qwen3-8B · 8 GPUs
-
-All three domains default to 8192 prompt tokens and 12288 response tokens. If you change `TAU2_MAX_PROMPT` or `TAU2_MAX_RESPONSE`, the PPO token budget per GPU changes to their sum.
 
 Install the public τ²-bench release from a local checkout. The example uses the Airline domain and a GPT-4o-mini user simulator. Supply `OPENAI_API_KEY` in the environment and set `OPENAI_API_BASE` if using a custom endpoint. The launcher prepares the selected domain.
 

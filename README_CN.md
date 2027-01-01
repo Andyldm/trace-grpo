@@ -88,8 +88,6 @@ export RLLM_ARTIFACT_ROOT="$PWD/runs"
 
 ### FrozenLake · Qwen3-0.6B · 4 张 GPU
 
-地图只需生成一次，这样两组实验就会使用同一份已注册的训练集和测试集。将模型路径设为本地 Qwen3-0.6B 检查点所在的目录。
-
 ```bash
 python examples/frozenlake/prepare_frozenlake_data.py
 model=/path/to/Qwen3-0.6B
@@ -104,7 +102,7 @@ done
 
 ### BFCL v4 · Qwen3-8B · 8 张 GPU
 
-将 `BFCL_DATA_DIR` 指向公开的 BFCL v4 数据目录。启动脚本默认准备 Missing Parameter（缺少参数）子集，取前 160 个任务用于训练，接下来的 40 个用于验证。可以通过 `BFCL_TRAIN_CATEGORY` 和 `BFCL_VAL_CATEGORY` 选择其他类别。
+将 `BFCL_DATA_DIR` 指向公开的 BFCL v4 数据目录。
 
 ```bash
 export BFCL_DATA_DIR=/path/to/bfcl/v4
@@ -116,8 +114,6 @@ done
 ```
 
 ### τ²-bench · Qwen3-8B · 8 张 GPU
-
-三个领域默认使用 8192 个提示 token 和 12288 个响应 token。调整 `TAU2_MAX_PROMPT` 或 `TAU2_MAX_RESPONSE` 时，每张 GPU 的 PPO token 上限随之变为两者之和。
 
 从本地源码目录安装公开发布的 τ²-bench。示例使用航空领域任务，由 GPT-4o-mini 模拟用户。在环境变量中设置 `OPENAI_API_KEY`；如使用自定义 API 端点，还需设置 `OPENAI_API_BASE`。启动脚本会准备所选领域的数据。
 

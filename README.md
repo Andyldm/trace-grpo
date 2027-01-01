@@ -80,6 +80,14 @@ The defaults for new runs follow [Table S1 of arXiv v2](https://arxiv.org/pdf/26
 | Maximum turns per episode | 10 | 30 | 30 |
 | Maximum PPO tokens per GPU | 16384 | 20480 | 20480 |
 
+| Benchmark | Training | Validation | Split Protocol |
+|---|---:|---:|---|
+| FrozenLake | 10,000 | 100 | Procedurally generated |
+| BFCL v4 | 160 | 40 | Custom split per subset |
+| τ²-Bench Retail | 74 | 40 | Official train/test split |
+| τ²-Bench Telecom | 74 | 40 | Official train/test split |
+| τ²-Bench Airline | 30 | 20 | Official train/test split |
+
 ### FrozenLake · Qwen3-0.6B · 4 GPUs
 
 Generate the maps once so both runs use the same registered splits. Set the model path to a local Qwen3-0.6B checkpoint.

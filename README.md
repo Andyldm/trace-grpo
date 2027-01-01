@@ -66,8 +66,6 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export RLLM_ARTIFACT_ROOT="$PWD/runs"
 ```
 
-The defaults for new runs follow [Table S1 of arXiv v2](https://arxiv.org/pdf/2612.14890v2#page=9). Set `PRIVILEGED_INFO_RATIO=0.0` for the GRPO baseline. The [previous launchers](https://github.com/Andyldm/trace-grpo/tree/9744cbfd439fab0153fed71a8f99eafe31d0f496/examples) used different defaults, including four trajectories per BFCL group.
-
 | Setting | FrozenLake | BFCL v4 | τ²-bench |
 | --- | ---: | ---: | ---: |
 | Model | Qwen3-0.6B | Qwen3-8B | Qwen3-8B |

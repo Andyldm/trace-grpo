@@ -66,8 +66,6 @@ export PYTHONPATH="$PWD${PYTHONPATH:+:$PYTHONPATH}"
 export RLLM_ARTIFACT_ROOT="$PWD/runs"
 ```
 
-新训练任务的默认设置与 [arXiv v2 附录表 S1](https://arxiv.org/pdf/2612.14890v2#page=9) 一致。运行 GRPO 基线时，将 `PRIVILEGED_INFO_RATIO` 设为 `0.0`。[旧版启动脚本](https://github.com/Andyldm/trace-grpo/tree/9744cbfd439fab0153fed71a8f99eafe31d0f496/examples) 的部分默认值有所不同，其中 BFCL 每组采样 4 条轨迹。
-
 | 设置 | FrozenLake | BFCL v4 | τ²-bench |
 | --- | ---: | ---: | ---: |
 | 模型 | Qwen3-0.6B | Qwen3-8B | Qwen3-8B |
